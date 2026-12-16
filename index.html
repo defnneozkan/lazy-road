@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazy Road</title>
+<meta name="claude:search" content="A study roadmap app for lazy students with a sloth mascot in glasses. You answer its questions, pick a class, curriculum and type of work, and get curriculum-specific class notes, small study steps and useful links, with a progress screen. Lilac, chunky, playful, in English.">
+<style>
+:root{--bg:#E9E4FA;--ink:#241B45;--road:#C9BEF0;--go:#FF5D9E;--done:#1F9D77;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:18px 20px 110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);border-radius:999px;background:var(--paper);padding:10px 18px;font-weight:700}
+button.go{background:var(--go);box-shadow:0 4px 0 var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+h1,h2{font-weight:900;line-height:1.12;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+</head>
+<body>
+<style>
+.say{display:flex;gap:10px;align-items:flex-end;margin:8px 0 20px}
+.say svg{width:112px;flex:none}
+.bubble{background:var(--paper);border:2px solid var(--ink);border-radius:24px 24px 24px 6px;padding:13px 16px;font-weight:700;margin-bottom:28px}
+.opts{display:flex;flex-wrap:wrap;gap:9px}
+.opts button.on{background:var(--go)}
+.field{width:100%;padding:15px 18px;border-radius:20px;border:2px solid var(--ink);background:var(--paper);box-shadow:0 5px 0 var(--ink);margin-bottom:18px}
+h3{font-size:18px;margin:22px 0 9px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:22px;padding:15px 17px;margin-bottom:12px}
+.card summary{font-weight:900;cursor:pointer}
+.card p{margin:10px 0 0}
+.wide{width:100%;margin-top:20px;padding:14px}
+.top{display:flex;justify-content:space-between;font-weight:900;margin-bottom:6px}
+.top span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:6px 13px}
+.unit{background:var(--ink);color:#fff;border-radius:22px;padding:15px 17px;margin:6px 0 12px}
+.unit b{display:block;font-size:22px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.unit div{font-size:14px;opacity:.8}
+.bar{height:12px;background:#ffffff26;border-radius:99px;margin-top:11px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--go);border-radius:99px;transition:width .3s}
+#path{display:flex;flex-direction:column;align-items:center;gap:20px;padding:44px 0 26px}
+.node{position:relative;width:78px;height:70px;border-radius:50%;padding:0;font-size:28px;box-shadow:0 8px 0 var(--ink);transform:translateX(var(--x))}
+.node:active{box-shadow:0 2px 0 var(--ink);margin-top:6px;margin-bottom:-6px}
+.node.done{background:var(--done);color:#fff}
+.node.now{background:var(--go)}
+.node.later{background:var(--road);box-shadow:0 8px 0 #9D8FD4;border-color:#9D8FD4;cursor:default}
+.node.now::after{content:"START";position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font-size:14px;font-weight:900;background:var(--paper);border:2px solid var(--ink);border-radius:13px;padding:5px 11px;animation:bob 1.4s infinite}
+@keyframes bob{50%{margin-bottom:5px}}
+.veil{position:fixed;inset:0;background:#241B4580;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{width:100%;max-width:500px;max-height:88%;overflow:auto;background:var(--paper);border:2px solid var(--ink);border-radius:28px 28px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 8px;font-size:25px}
+.sheet p{margin:0 0 10px}
+.sheet small{display:block;font-size:13px;opacity:.75;margin-bottom:16px}
+.sum textarea{width:100%;min-height:120px;resize:vertical;font:inherit;color:inherit;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:10px}.err{color:#A3174F;font-size:14px;margin:6px 0 10px}
+.sheet textarea{width:100%;min-height:96px;resize:vertical;font:inherit;color:inherit;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:6px}.sheet .say svg{width:88px}.sheet .err{color:#A3174F;font-size:14px;margin:6px 0 0;min-height:1.2em}
+.sheet button{width:100%;margin-top:11px;padding:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tiles button{border-radius:22px;text-align:left;padding:13px 14px;box-shadow:0 5px 0 var(--ink);line-height:1.2;min-width:0}
+.tiles button i{display:block;font-size:30px;font-style:normal;margin-bottom:5px}
+.tiles button.on{background:var(--go)}
+a.link{display:block;padding:11px 16px;margin-bottom:8px;background:var(--paper);border:2px solid var(--ink);border-radius:18px;color:inherit;font-weight:700;text-decoration:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card{margin:0}.stats b{display:block;font-size:34px;font-weight:900;line-height:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--ink)}
+nav button{border-color:transparent;padding:6px 7px;min-width:0;border-radius:18px;font-size:12px;line-height:1.2}nav button i{display:block;font-size:23px;font-style:normal}
+nav button.on{background:var(--bg);border-color:var(--ink)}
+</style>
+<main id="view"></main>
+<nav id="nav" hidden></nav>
+<style>
+.full{position:fixed;inset:0;z-index:8;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;overflow:auto}
+.full svg{width:170px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.full .big{font-size:76px;font-weight:900;line-height:1;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.full h2{margin:6px 0;font-size:27px}
+.full p{margin:6px 0 16px;max-width:340px}
+.full .hint{background:#ffffff1c;border-radius:20px;padding:12px 16px;font-weight:700}
+.full button{color:var(--ink);width:100%;max-width:340px;margin-top:11px;padding:14px}
+.photo input{display:none}
+.photo label{display:block;text-align:center;cursor:pointer;margin-top:12px;padding:13px;background:var(--go);border:2px solid var(--ink);border-radius:999px;font-weight:900;box-shadow:0 4px 0 var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--ink);border-radius:16px}
+.rank{display:flex;gap:10px;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:11px 14px;margin-bottom:9px;font-weight:700}
+.rank span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.rank.you{background:var(--go)}
+</style>
+<style>
+:root{--bg:#fff;--ink:#3C3C3C;--road:#E5E5E5;--go:#FF4F95;--go-d:#D42E70;--line:#E5E5E5;--done:#FFB800;--done-d:#D99A00}
+button,.field,.card,.rank,a.link,.top span,.bubble,.photos img,.sheet textarea,.sum textarea,.photo label{border-color:var(--line)}
+button,a.link{border-radius:16px;box-shadow:0 4px 0 var(--line)}
+button:active:not(:disabled),a.link:active{translate:0 3px;box-shadow:0 1px 0 var(--line)}
+button.go,.photo label{background:var(--go);color:#fff;border-color:var(--go);border-radius:16px;box-shadow:0 4px 0 var(--go-d);letter-spacing:.02em}
+.opts button.on,.tiles button.on,.rank.you{background:#FFE9F2;border-color:#FF9CC3;color:#B8215D}
+.field{box-shadow:none;background:#F7F7F7}
+.bubble{border-radius:18px}
+.card,.rank,.tiles button{border-radius:16px}
+.tiles button{box-shadow:0 4px 0 var(--line)}
+.top span{border:0;background:none;padding:6px 2px}
+.unit{background:var(--go);border-radius:16px}
+.unit .bar{background:#00000022}.unit .bar i{background:#fff}
+.node{border:0;width:72px;height:64px;color:#fff}
+.node.done{background:var(--done);box-shadow:0 8px 0 var(--done-d)}
+.node.now{background:var(--go);box-shadow:0 8px 0 var(--go-d);outline:7px solid var(--line);outline-offset:6px}
+.node.later{background:var(--line);box-shadow:0 8px 0 #CFCFCF;color:#AFAFAF;font-size:23px}
+.node.now::after{color:var(--go);border-color:var(--line);bottom:calc(100% + 20px)}
+#path{padding-top:58px;gap:24px}
+nav{border-top:2px solid var(--line)}
+nav button{box-shadow:none}
+nav button.on{background:#FFE9F2;border-color:#FF9CC3}
+.sheet{border-color:var(--line)}
+.veil{background:#0006}
+.full{background:#fff;color:var(--ink)}
+.full .hint{background:#F7F7F7}
+.full button:not(.go){color:var(--ink)}
+.full h2{color:var(--go)}
+.ob{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
+.ob button{border:0;box-shadow:none;background:none;padding:4px 6px;font-size:26px;line-height:1;color:#AFAFAF}
+.ob .pb{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.ob .pb i{display:block;height:100%;background:var(--done);border-radius:99px}
+.reg .opts{flex-direction:column;gap:11px}
+.reg .opts button{text-align:left;padding:15px 17px}
+</style>
+<style>
+.say svg{transform-origin:50% 90%;animation:idle 3.2s ease-in-out infinite;cursor:pointer}
+.full svg{cursor:pointer}
+.full.win svg{animation:flip 1.1s ease .1s both}
+svg.jump{animation:jump .75s ease !important}
+svg.nope{animation:nope .55s ease !important}
+@keyframes idle{50%{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes jump{15%{transform:scale(1.15,.82)}45%{transform:translateY(-38px) scale(.92,1.1)}75%{transform:scale(1.12,.88)}}
+@keyframes flip{15%{transform:scale(1.15,.82)}55%{transform:translateY(-70px) rotate(220deg)}85%{transform:translateY(0) rotate(360deg) scale(1.12,.88)}100%{transform:rotate(360deg)}}
+@keyframes nope{20%{transform:rotate(-16deg)}45%{transform:rotate(14deg)}70%{transform:rotate(-8deg)}}
+</style>
+<template id="sloth"><svg viewBox="0 0 120 120" role="img" aria-label="Momo the sloth, wearing glasses">
+<g stroke="#241B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="60" cy="62" rx="54" ry="50" fill="#A9866B"/>
+<path d="M50 14q6-14 14-2q8-10 10 4" fill="#A9866B"/>
+<ellipse cx="60" cy="68" rx="43" ry="37" fill="#F3E3CE"/>
+<path d="M24 52q18-20 30 2q-6 22-30 18q-8-10 0-20zM96 52q-18-20-30 2q6 22 30 18q8-10 0-20z" fill="#7A5A45" stroke="none"/>
+<circle cx="39" cy="59" r="19" fill="#fff" fill-opacity=".35"/><circle cx="81" cy="59" r="19" fill="#fff" fill-opacity=".35"/>
+<path d="M58 57h4M20 56l-10-6M100 56l10-6" fill="none"/>
+<path d="M29 62q10 9 20 0M71 62q10 9 20 0" fill="none"/>
+<ellipse cx="60" cy="82" rx="9" ry="6" fill="#241B45"/>
+<path d="M47 94q13 9 26-2" fill="none"/>
+</g></svg></template>
+<script>
+// stop = [title, minutes, how, source, [three tiny steps]]
+const P="Pólya, How to Solve It",D="Dunlosky et al., 2013",N="Cal Newport, How to Become a Straight-A Student";
+const S={
+Math:[["Understand the question",3,"Write what's given and what's asked. No calculating yet.",P,["Read it once","Circle the numbers","Underline what it asks"]],["Find a worked example",8,"Find a solved question of the same type. Explain each line to yourself: why this step?",D+" (self-explanation)",["Open your notes","Find one solved question","Read only its first line"]],["Make a plan",3,"One sentence: which method, and why this one.",P,["Name the topic","List two formulas","Pick one"]],["Solve it closed-book",15,"Hide the example. Stuck for 5 minutes? Peek at one line, hide it again.",D+" (practice testing)",["Hide the example","Write the first line","Write the second"]],["Look back",4,"Check units and size. Could you get it another way?",P,["Reread your answer","Check the sign","Check the units"]]],
+Physics:[["Draw it",4,"Sketch the situation with every force, direction and known value.",P,["Draw a box","Add one arrow","Label it"]],["Name the law",3,"Before any formula, say which principle applies and why.",D+" (elaborative interrogation)",["Name the chapter","Ask what stays constant","Write one law"]],["Solve in symbols",10,"Rearrange with letters first. Put numbers in last.",P,["Write the equation","Circle the unknown","Move one term"]],["Explain your steps",4,"Next to each line, write why it's allowed.",D+" (self-explanation)",["Pick one line","Say why out loud","Write five words"]],["Sanity check",3,"Check units, then try an extreme: what if mass were zero?",P,["Check units","Is it negative?","Is it absurdly big?"]]],
+Chemistry:[["Identify the question type",3,"Stoichiometry, equilibrium, bonding? The type decides the method.",P,["Read it once","Find the keyword","Name the chapter"]],["Study one worked example",8,"Cover each next line and predict it before you look.","Sweller & Cooper, 1985 (worked examples)",["Find an example","Cover it","Uncover one line"]],["Do a twin question",12,"Same type, different numbers, closed-book.",D+" (practice testing)",["Pick the shortest one","Balance the equation","Write the units"]],["Log your mistake",3,"One line: what went wrong, what you'll do instead.",N,["Find the first wrong line","Name the error","Write it down"]],["Mix in an old type",8,"Do one question from an earlier unit so you learn to tell them apart.",D+" (interleaved practice)",["Flip back a chapter","Pick one question","Name its type"]]],
+Biology:[["Turn headings into questions",5,"Before reading, rewrite each heading as a question.",N,["Open the chapter","Read one heading","Make it a question"]],["Read to answer them",12,"Read only to answer your questions. No highlighting.",D+" (highlighting is low utility)",["Read one paragraph","Answer one question","Read one more"]],["Close the book and recall",7,"Say or write everything you remember. Then open it and fill the gaps.",D+" (practice testing)",["Close the book","Say one fact","Say two more"]],["Ask why",5,"For the three hardest facts, answer: why would this be true?",D+" (elaborative interrogation)",["Pick one fact","Ask why","Guess"]],["Retest in two days",3,"Put a 10-minute self-test on your calendar.",D+" (distributed practice)",["Open your calendar","Pick a day","Save it"]]],
+History:[["Source it first",4,"Who wrote this, when, and what did they want?","Wineburg, 1991 (sourcing)",["Find the author","Find the date","Guess their motive"]],["Put it in context",6,"What had just happened? Make a five-event timeline.","Wineburg, 1991 (contextualization)",["Write the year","Add one event before","Add one after"]],["Compare two accounts",10,"Where do two sources disagree? That's usually your essay.","Wineburg, 1991 (corroboration)",["Open a second source","Find one shared fact","Find one difference"]],["Write your claim",5,"One sentence someone could argue against.",N,["Write the topic","Add because","Finish the sentence"]],["Recall without notes",6,"Tell the story in two minutes, notes closed.",D+" (practice testing)",["Close your notes","Say the first event","Say what it caused"]]],
+English:[["Answer the prompt badly",3,"One ugly sentence that answers the question. That's your draft thesis.",N,["Read the prompt","Say your opinion","Type it"]],["Collect evidence",10,"Pull 5 quotes or facts with page numbers. Don't write paragraphs yet.",N,["Open the text","Find one quote","Note the page"]],["Make a flat outline",8,"Order the evidence under topic headings until it reads as an argument.",N,["Write three headings","Move one quote under one","Move another"]],["Write it straight through",20,"Follow the outline. Don't edit while drafting.",N,["Paste the first heading","Write one sentence","Write another"]],["Edit out loud",7,"Read it aloud once. Fix every place you stumble.",N,["Read the first line","Read the paragraph","Fix one thing"]]],
+Languages:[["Pick 10 words",4,"Only words from this assignment that you don't know.",D,["Open the text","Find one word","Find two more"]],["Test before you study",4,"Guess each meaning first, then check.",D+" (practice testing)",["Cover the meanings","Guess one","Check it"]],["Make your own sentences",8,"One sentence per word, about your actual life.",D+" (elaboration)",["Pick the easiest word","Write I...","Finish it"]],["Do the assignment",15,"Closed dictionary first. Mark gaps, look them up at the end.",D+" (practice testing)",["Do the first line","Skip what you don't know","Do one more"]],["Come back tomorrow",3,"Five minutes on the same 10 words tomorrow.",D+" (distributed practice)",["Open your calendar","Pick a time","Save it"]]],
+"Computer science":[["Write an example by hand",4,"One input and the output you expect. Before any code.",P,["Read the task","Invent an input","Write its output"]],["Write the steps in words",6,"Plain-language pseudocode, one line per step.",P,["Write step one","Write the last step","Fill the middle"]],["Code the dumbest version",15,"Make it work for your one example. Ugly is fine. Run it early.","Kent Beck, make it work then make it right",["Create the file","Write the function name","Return anything and run it"]],["Rubber duck it",6,"Stuck? Explain your code line by line, out loud, to an object.","Hunt & Thomas, The Pragmatic Programmer",["Find a duck","Read line one aloud","Say what it should do"]],["Break it",5,"Try empty input, zero, and something huge.",P+" (looking back)",["Try empty","Try zero","Try huge"]]]};
+const TY={Homework:null,
+Essay:[["Answer the prompt badly",3,"One ugly sentence that answers the question. That's your draft thesis.",N,["Read the prompt","Say your opinion","Type it"]],["Collect evidence",10,"Pull 5 quotes or facts with their sources. No paragraphs yet.",N,["Open one source","Find one quote","Note the page"]],["Make a flat outline",8,"Order the evidence under topic headings until it reads as an argument.",N,["Write three headings","Move one quote under one","Move another"]],["Write it straight through",20,"Follow the outline. Don't edit while drafting.",N,["Paste the first heading","Write one sentence","Write another"]],["Edit out loud",7,"Read it aloud once. Fix every place you stumble.",N,["Read the first line","Read the paragraph","Fix one thing"]]],
+"Book assignment":[["Survey it",5,"Read the assignment questions, the contents page and any summaries first.","Robinson, 1946 (SQ3R)",["Pick up the book","Read the contents","Read one assignment question"]],["Turn it into questions",4,"Write 3 questions you expect this section to answer.","Robinson, 1946 (SQ3R)",["Read a heading","Add why or how","Write it down"]],["Read one section",15,"Read only to answer your questions.","Robinson, 1946 (SQ3R)",["Read one page","Answer one question","Read one more"]],["Close it and recite",6,"Book closed, answer your questions in your own words.",D+" (practice testing)",["Close the book","Say what happened","Say why it matters"]],["Write your response",15,"Draft from memory, then reopen the book for quotes and page numbers.",N,["Write one sentence","Find one quote","Add the page"]]],
+"Test prep":[["List what can be asked",5,"Turn the syllabus or unit headings into a list of questions.",N,["Open the syllabus","Copy one heading","Make it a question"]],["Test yourself cold",12,"Try a past paper or end-of-unit questions before reviewing anything.",D+" (practice testing)",["Find a past paper","Read question one","Guess an answer"]],["Study only the misses",15,"Review just what you got wrong. Explain each fix to yourself.",D+" (self-explanation)",["Mark one miss","Find it in your notes","Say the fix"]],["Mix it up",12,"Do questions from different units in random order.",D+" (interleaved practice)",["Pick unit A","Pick unit C","Do one from each"]],["Book the retest",3,"Schedule a second round two days from now.",D+" (distributed practice)",["Open your calendar","Pick a day","Save it"]]]};
+const C={
+"Türkiye (MEB)":["Look at how ÖSYM or your MEB book asks this, and match that format.",[["OGM Materyal","https://ogmmateryal.eba.gov.tr"],["EBA","https://www.eba.gov.tr"],["ÖSYM","https://www.osym.gov.tr"]]],
+IB:["Find the command term (describe, explain, evaluate) and check you did that.",[["IB curriculum","https://www.ibo.org/programmes/"],["Khan Academy","https://www.khanacademy.org"]]],
+"UK (GCSE / A-level)":["Check it against a mark scheme from your exam board.",[["BBC Bitesize","https://www.bbc.co.uk/bitesize"],["Physics & Maths Tutor","https://www.physicsandmathstutor.com"]]],
+"US (AP)":["Check it against the College Board rubric or scoring guidelines.",[["AP Students","https://apstudents.collegeboard.org"],["Khan Academy","https://www.khanacademy.org"]]],
+Other:["Check it against your teacher's rubric.",[["Khan Academy","https://www.khanacademy.org"]]]};
+const SL={Math:["Desmos","https://www.desmos.com/calculator"],Physics:["PhET simulations","https://phet.colorado.edu"],Chemistry:["Ptable","https://ptable.com"],Biology:["Amoeba Sisters","https://www.amoebasisters.com"],History:["Digital Inquiry Group","https://inquirygroup.org"],English:["Purdue OWL","https://owl.purdue.edu"],Languages:["Forvo pronunciations","https://forvo.com"],"Computer science":["Python Tutor","https://pythontutor.com"]};
+
+// per curriculum, per subject: class note
+const SUB=Object.keys(S);
+const NOTE={
+"Türkiye (MEB)":["Start from the kazanım in your MEB book. TYT leans on reading long, everyday-context problems, AYT on depth.","Know the formula and where it comes from. New-style questions often hide it in an experiment or a graph.","Keep a sheet of mole, gas and equilibrium relations. Practise reading tables and graphs.","Terms matter: learn them in Turkish exactly as the MEB book uses them. Label diagrams from memory.","Keep chronology and cause-effect together. İnkılap questions often ask which principle an event shows.","For reading tasks, find the main idea and the supporting sentence before looking at the options.","YDT-style work rewards vocabulary in context and paragraph logic more than isolated grammar.","Trace the code on paper first. Written exams often ask for the output or a flowchart."],
+IB:["Check if you're AA or AI. Show working: method marks count even when the answer is wrong.","Use the data booklet while practising, and always carry units and uncertainties.","Link macroscopic observations to particle-level explanations. Keep the data booklet open.","Match your depth to the command term: state, outline, explain and discuss are different jobs.","Evaluate sources with origin, purpose and content, and give more than one perspective.","Analyse how a choice creates an effect. Naming the device alone earns little.","Think about audience, context and purpose in every text you read or write.","Document as you go: planning, testing and evaluation are part of the work."],
+"UK (GCSE / A-level)":["Know your board (AQA, Edexcel, OCR). Do its past papers and read where the method marks are.","Practise the required practicals and the six-mark explanations.","Required practicals come up in writing. Learn the method, variables and likely errors.","Mark schemes reward precise keywords. Compare your answer to one and add the missing terms.","Make a point, support it with precise evidence, then judge how far it's true.","Embed short quotations and zoom in on single words. Tie each paragraph to the question.","Train all four skills: listening, speaking, reading, writing. Recycle set-topic vocabulary.","Learn the spec's pseudocode conventions and practise trace tables."],
+"US (AP)":["On free-response questions, justify with a named theorem or condition and show the setup.","FRQs want claim, evidence, reasoning. Practise explaining without numbers too.","Explain at the particle level and show dimensional analysis.","Practise reading experiments: variables, controls, graphs, error bars.","DBQs need a thesis, context, document evidence and outside evidence. Practise each separately.","Write a defensible thesis and follow every quote with commentary on how it proves it.","Practise interpretive and presentational tasks on a timer, with cultural comparison.","Practise tracing code and explaining what a segment does in plain sentences."],
+Other:SUB.map(()=>"Get your syllabus or teacher's rubric first and copy the three things it grades you on.")};
+const CUR=Object.keys(C);
+const FIN={"Türkiye (MEB)":["Do one ÖSYM-style question",8,"Take one past or MEB sample question on this topic and solve it against the clock."],IB:["Check the command term",5,"Underline the command term and check your answer does exactly that job."],"UK (GCSE / A-level)":["Mark it like an examiner",7,"Open a mark scheme from your board and give yourself a mark. Add what's missing."],"US (AP)":["Score it with the rubric",7,"Use a College Board scoring guideline. Fix the cheapest lost point."],Other:["Check the rubric",5,"Compare your work to your teacher's rubric line by line."]};
+const ICO={Math:"📐",Physics:"🧲",Chemistry:"🧪",Biology:"🧬",History:"🏛️",English:"📖",Languages:"💬","Computer science":"💻"};
+let open_=false,prove=false,ans="",focus=null,reward=null,tick=null,perr="";
+const xp=()=>st.stats.stops*10+(st.stats.bonus||0);
+const HINT={Math:["Try it with tiny numbers first, like 2 and 3.","Work backwards from what it asks for.","Which solved example looks most like this one?"],Physics:["Draw it again, bigger.","Which quantity stays the same?","Check the units. They often tell you the formula."],Chemistry:["Is the equation balanced?","Go through moles.","Say what the particles are doing."],Biology:["What is this structure for?","Explain it as cause, then effect.","Draw the process as three arrows."],History:["Who benefits from this?","What happened right before?","Would the other side tell it this way?"],English:["Say it out loud to a friend, then type what you said.","Find one quote first.","Write the bad version."],Languages:["Find the verb first.","Guess from the sentence around it.","Say it with words you already know."],"Computer science":["Print the variable right before it breaks.","Run it by hand with one input.","What did you expect, and what did it do?"]};
+const WIN=["Disgusting. I'm proud.","That was almost effort.","Top student behaviour. Lie down.","I watched the whole thing with my eyes closed.","Your future self says ok fine, thanks."];
+const BOT=["delve","as an ai","it is important to note","it's important to note","in conclusion","furthermore","moreover","plays a crucial role","in today's world","multifaceted","tapestry","underscores","in summary","overall,"];
+function detect(a){const t=a.toLowerCase().replace(/’/g,"'"),h=BOT.filter(p=>t.includes(p));
+ if(t.includes("as an ai")||h.length>=2)return `AI detector: this smells like a robot ("${h[0]}"). Say it like you'd text a friend.`;
+ const w=t.match(/[\p{L}]+/gu)||[];if(w.length>=8&&new Set(w).size<w.length*.4)return "You're repeating yourself to fill space. I invented that trick.";return ""}
+function noPaste(t,er){t.onpaste=t.ondrop=e=>{e.preventDefault();er.textContent="AI detector: that was a paste. Type it yourself, even badly."}}
+function photoCheck(c){const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0,a=0,b=0;
+ for(let j=0;j<d.length;j+=16){const l=.3*d[j]+.59*d[j+1]+.11*d[j+2];n++;a+=l;b+=l*l}
+ const m=a/n,sd=Math.sqrt(Math.max(0,b/n-m*m));
+ if(m<35)return "That's a photo of darkness. Turn on a light.";if(sd<10)return "That's a photo of nothing. Show me the actual work.";return ""}
+const clock=()=>{const n=Math.max(0,Math.ceil((focus.end-Date.now())/1000));return String(n/60|0).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
+const ASK=["Prove it. What did you just do, in one sentence?","Explain it to me like I just woke up. Because I did.","Which part almost got you?","Why does that step work?","What would you tell a friend who's stuck here?"];
+let st={u:null,road:null,stats:{stops:0,min:0,lazy:0,roads:0,days:[]}},tab="home",q=0,draft={},note="";
+try{const x=JSON.parse(localStorage.getItem("lazyroad"));if(x&&x.stats)st=x}catch(e){}
+const save=()=>{try{localStorage.setItem("lazyroad",JSON.stringify(st))}catch(e){}};
+const V=document.getElementById("view"),NAV=document.getElementById("nav");
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==false));return e}
+function say(t){const d=el("div",{className:"say"});d.append(document.getElementById("sloth").content.cloneNode(true),el("div",{className:"bubble",textContent:t}));return d}
+function opts(list,cur,f){return el("div",{className:"opts"},...list.map(o=>el("button",{type:"button",textContent:o,className:o==cur?"on":"",onclick:()=>f(o)})))}
+const Q=[["name","Hi, I'm Momo. I get straight A's and I hate moving. What do I call you?"],
+["cur","Which curriculum are you suffering through?",CUR],
+["grade","What year are you in?",["Grade 9","Grade 10","Grade 11","Grade 12","University"]],
+["lazy","Be honest. How lazy are we talking?",["Slightly","Very","Horizontal"]],
+["focus","How long can you work before you need to lie down?",["15 min","25 min","45 min"]],
+["goal","Last one. What are we aiming for?",["Just pass","A solid grade","A+"]]];
+function register(){const [k,t,o]=Q[q];const next=v=>{draft[k]=v;if(++q==Q.length){st.u=draft;q=0;tab="home";save()}render()};
+ const pb=el("i");pb.style.width=100*(q+1)/Q.length+"%";
+ const bk=el("button",{type:"button",textContent:"←",onclick:()=>{q--;render()}});bk.setAttribute("aria-label","Back");bk.hidden=!q;
+ V.append(el("div",{className:"ob"},bk,el("div",{className:"pb"},pb)),say(t));
+ if(o)V.append(opts(o,draft[k],next));
+ else{const i=el("input",{className:"field",placeholder:"Your name",maxLength:30,required:true,value:draft.name||""});i.setAttribute("aria-label","Your name");
+  const f=el("form",{},i,el("button",{className:"go",textContent:"Nice to meet you"}));f.onsubmit=e=>{e.preventDefault();if(i.value.trim())next(i.value.trim())};V.append(f,el("p",{textContent:"No password. Your profile stays on this device."}))}}
+function build(r){const base=(TY[r.type]||S[r.sub]).map(x=>[x[0],x[1],x[2],x[3],x[4]]);
+ const f=FIN[r.cur];base.push([f[0],f[1],f[2],r.cur,["Open it","Read one line of it","Compare one thing"]]);
+ if(st.u.goal=="Just pass"&&base.length>5)base.splice(base.length-2,1);
+ const lim=parseInt(st.u.focus),out=[];let run=0;
+ for(const x of base){if(run&&run+x[1]>lim){out.push({t:"Lie down",m:5,h:"You earned it. Five minutes, no scrolling.",brk:1});run=0}run+=x[1];out.push({t:x[0],m:x[1],h:x[2],s:x[3],tiny:x[4]})}
+ if(st.u.lazy=="Horizontal")out.unshift({t:"Sit up",m:1,h:"That's the whole step. I believe in you.",brk:1});
+ return out}
+function newRoad(){draft.r=draft.r||{sub:SUB[0],cur:st.u.cur,type:"Homework"};const r=draft.r;
+ const pick=(k,l,list)=>[el("h3",{textContent:l}),opts(list,r[k],v=>{r[k]=v;render()})];
+ const i=el("input",{className:"field",placeholder:"problem set 4, due tomorrow",maxLength:80,required:true,value:r.name||""});i.setAttribute("aria-label","Your assignment");i.oninput=()=>r.name=i.value;
+ const f=el("form",{},el("h3",{textContent:"What's the assignment?"}),i,el("h3",{textContent:"Which class?"}),el("div",{className:"tiles"},...SUB.map(k=>el("button",{type:"button",className:k==r.sub?"on":"",onclick:()=>{r.sub=k;render()}},el("i",{textContent:ICO[k],ariaHidden:"true"}),k))),...pick("cur","Which curriculum?",CUR),...pick("type","What kind of work?",Object.keys(TY)),el("button",{className:"go wide",textContent:"Make my roadmap"}));
+ f.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;st.road={...r,name:i.value.trim(),stops:build(r)};draft={};note="";tab="home";save();render()};
+ V.append(say(`Okay ${st.u.name}. Tell me what they did to you.`),f)}
+function done(x){x.done=true;note="";focus=null;reward={xp:x.brk?0:10,line:WIN[Math.random()*WIN.length|0]};if(!x.brk){st.stats.stops++;st.stats.min+=Math.round(x.m)}
+ const d=new Date().toLocaleDateString("en-CA");if(!st.stats.days.includes(d))st.stats.days.push(d);
+ if(st.road.stops.every(s=>s.done))st.stats.roads++;save();render()}
+function streak(){let n=0,d=new Date();const k=x=>x.toLocaleDateString("en-CA"),D=st.stats.days;if(!D.includes(k(d)))d.setDate(d.getDate()-1);while(D.includes(k(d))){n++;d.setDate(d.getDate()-1)}return n}
+function full(...kids){const d=el("div",{className:"full"+(reward&&reward.xp?" win":"")});d.append(document.getElementById("sloth").content.cloneNode(true),...kids);V.append(d)}
+function summary(R){const t=el("textarea",{placeholder:"What was this topic about? Your words, about 20 words.",value:R.draft||"",maxLength:1200}),er=el("p",{className:"err"});
+ t.setAttribute("aria-label","Topic summary");er.setAttribute("role","status");t.oninput=()=>{R.draft=t.value;save()};noPaste(t,er);
+ return el("div",{className:"card sum"},el("b",{textContent:"Last thing. Explain the topic to Momo."}),t,er,el("button",{className:"go",textContent:"Check my summary",onclick:()=>{const a=t.value.trim(),n=a?a.split(/\s+/).length:0;
+  const e=n<20?`${n} words. I need about 20 before I believe you.`:detect(a);if(e){er.textContent=e;return}
+  R.summary=a;delete R.draft;(st.stats.notes=st.stats.notes||[]).unshift({sub:R.sub,step:R.name+", summary",a});save();render()}}))}
+function photo(R){if(!R.summary&&!R.photo)return summary(R);if(R.photo)return el("div",{className:"card"},el("b",{textContent:"Homework photo saved. +50 XP"}),el("p",{textContent:"It's in Progress."}));
+ const i=el("input",{type:"file",accept:"image/*",id:"pic"});
+ i.onchange=()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onerror=()=>{perr="I couldn't open that file. Try a JPG or PNG.";URL.revokeObjectURL(u);render()};
+  im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+   const url=c.toDataURL("image/jpeg",.6);perr=photoCheck(c)||((st.stats.photos||[]).includes(url)?"You already sent me this one. Nice try.":"");if(perr){render();return}
+   st.stats.photos=[url,...(st.stats.photos||[])].slice(0,12);st.stats.bonus=(st.stats.bonus||0)+50;R.photo=true;perr="";save();render()};im.src=u};
+ return el("div",{className:"card photo"},el("b",{textContent:"Homework done? Show Momo."}),el("p",{textContent:perr||"Send a photo of the finished work for +50 XP. It stays on this device."}),i,el("label",{htmlFor:"pic",textContent:"📸 Add photo"}))}
+function sheet(...kids){const v=el("div",{className:"veil"},el("div",{className:"sheet"},...kids));v.onclick=e=>{if(e.target==v){open_=false;prove=false;note="";render()}};V.append(v)}
+function home(){const R=st.road;
+ V.append(el("div",{className:"top"},el("span",{textContent:"🔥 "+streak()}),el("span",{textContent:"⚡ "+xp()+" XP"})));
+ if(!R){V.append(say(`Hey ${st.u.name}. Nothing to do. This is my favourite screen.`),el("button",{className:"go wide",textContent:"I have homework, unfortunately",onclick:()=>{tab="new";render()}}));return}
+ const now=R.stops.findIndex(x=>!x.done),n=R.stops.filter(x=>x.done).length;
+ const bar=el("i");bar.style.width=100*n/R.stops.length+"%";
+ V.append(el("div",{className:"unit"},el("div",{textContent:[R.sub,R.type,R.cur].join(", ")}),el("b",{textContent:R.name}),el("div",{className:"bar"},bar)),
+  el("details",{className:"card"},el("summary",{textContent:"📝 Class notes"}),el("p",{textContent:NOTE[R.cur][SUB.indexOf(R.sub)]})),
+  say(now<0?"Done. I'm proud of you and also exhausted.":R.stops[now].brk&&!R.stops[now].of?"My favourite step.":"Just the pink one. Don't look at the others."));
+ const path=el("div",{id:"path"}),X=[0,58,86,58,0,-58,-86,-58];
+ R.stops.forEach((x,i)=>{const c=x.done?"done":i==now?"now":"later";
+  const b=el("button",{className:"node "+c,textContent:x.done?"✓":i!=now?"🔒":x.brk&&!x.of?"😴":i==R.stops.length-1?"🏆":"★"});
+  b.style.setProperty("--x",X[i%8]+"px");b.setAttribute("aria-label",x.t);
+  if(i==now)b.onclick=()=>{open_=true;render()};else b.disabled=true;path.append(b)});
+ V.append(path,now<0&&photo(R)||"",el("h3",{textContent:"Links you can use"}),...[SL[R.sub],...C[R.cur][1]].map(([n,u])=>el("a",{className:"link",textContent:n,href:u,target:"_blank",rel:"noopener"})),
+  el("button",{className:"wide",textContent:now<0?"Start another road":"Drop this road",onclick:()=>{st.road=null;tab="new";save();render()}}));
+ clearInterval(tick);
+ if(reward){full(el("h2",{textContent:reward.xp?`+${reward.xp} XP`:"Rested."}),el("p",{textContent:`🔥 ${streak()} day streak`}),el("p",{className:"hint",textContent:reward.line}),el("button",{className:"go",textContent:"Continue",onclick:()=>{reward=null;render()}}));return}
+ if(focus&&!prove&&now>=0){const x=R.stops[now],c=el("div",{className:"big",textContent:clock()}),H=HINT[R.sub];
+  full(el("div",{textContent:"z z z"}),c,el("h2",{textContent:x.t}),x.h&&el("p",{textContent:x.h}),focus.hint!=null&&el("p",{className:"hint",textContent:H[focus.hint%H.length]}),
+   el("button",{className:"go",textContent:"I'm done",onclick:()=>{if(!x.brk&&(x.tiny||x.last)){focus=null;prove=true;open_=true;render()}else{open_=false;done(x)}}}),
+   !x.brk&&el("button",{textContent:"I'm stuck",onclick:()=>{focus.hint=focus.hint==null?0:focus.hint+1;render()}}),
+   el("button",{textContent:"Leave",onclick:()=>{focus=null;render()}}));
+  tick=setInterval(()=>{if(focus)c.textContent=clock()},500);return}
+ if(open_&&now>=0){const x=R.stops[now],i=now,need=!x.brk&&(x.tiny||x.last);
+  if(prove){const t=el("textarea",{placeholder:"one sentence is enough",value:ans,maxLength:400}),er=el("p",{className:"err"});
+   t.setAttribute("aria-label","Your answer");er.setAttribute("role","status");t.oninput=()=>ans=t.value;noPaste(t,er);
+   sheet(say(ASK[(st.stats.stops+i)%ASK.length]),t,er,
+    el("button",{className:"go",textContent:"Tell Momo",onclick:()=>{const a=ans.trim();
+     if(a.split(/\s+/).length<3||a.length<12){er.textContent="That was suspiciously short. Give me at least three words.";return}
+     if(detect(a)){er.textContent=detect(a);return}
+     (st.stats.notes=st.stats.notes||[]).unshift({sub:R.sub,step:x.of||x.t,a});ans="";prove=false;open_=false;done(x)}}),
+    el("button",{textContent:"Wait, I didn't do it",onclick:()=>{prove=false;render()}}));return}
+  sheet(el("h2",{textContent:x.t}),x.h&&el("p",{textContent:x.h}),el("small",{textContent:Math.round(x.m)+" min"+(x.s?". From: "+x.s:"")}),note&&el("p",{textContent:note}),
+   el("button",{className:"go",textContent:"Start focus",onclick:()=>{open_=false;note="";focus={end:Date.now()+Math.max(1,Math.round(x.m))*60000,hint:null};render()}}),
+   el("button",{textContent:"Did it",onclick:()=>{if(need){prove=true;render()}else{open_=false;done(x)}}}),
+   (!x.brk||x.of)&&el("button",{textContent:"Can't be bothered",onclick:()=>{st.stats.lazy++;if(x.tiny){R.stops.splice(i,1,...x.tiny.map((t,j)=>({t,m:x.m/3,h:"",last:j==2,of:x.t,brk:j<2})));note=""}else note="It doesn't get smaller than this. Count to three and do it.";save();render()}}),
+   el("button",{textContent:"Not now",onclick:()=>{open_=false;note="";render()}}))}}
+function progress(){const s=st.stats,c=(n,l)=>el("div",{className:"card"},el("b",{textContent:n}),l);
+ V.append(say(s.stops?`${s.stops} steps. That's more than I did this year.`:"No progress yet. We have so much in common."),el("h2",{textContent:"Your progress"}),el("div",{className:"stats"},c(s.stops,"steps done"),c(s.min,"minutes studied"),c(s.roads,"roads finished"),c(s.days.length,"days you showed up"),c(s.lazy,"times you couldn't be bothered")),...((s.photos||[]).length?[el("h3",{textContent:"Finished homework"}),el("div",{className:"photos"},...s.photos.map(src=>el("img",{src,alt:"Photo of finished homework"})))]:[]),el("h3",{textContent:"Things you figured out"}),...((s.notes||[]).length?s.notes.map(n=>el("div",{className:"card"},el("small",{textContent:n.sub+", "+n.step}),el("p",{textContent:n.a}))):[el("p",{textContent:"Finish a step and tell Momo what you did. It shows up here."})]))}
+function school(){const me=xp(),n=st.u.school;
+ const i=el("input",{className:"field",placeholder:"Your school's name",maxLength:50,value:n||""});i.setAttribute("aria-label","School name");
+ const f=el("form",{},i,el("button",{className:"go",textContent:n?"Change school":"Join the competition"}));f.onsubmit=e=>{e.preventDefault();st.u.school=i.value.trim();save();render()};
+ V.append(say(n?"Go study. For the honour of this building.":"Which school are we pretending to care about?"),el("h2",{textContent:"School competition"}),f);
+ if(n){const L=[["Northside High",640],["Bosphorus Academy",410],["Riverside College",230],["Hilltop School",90],[n,me,1]].sort((a,b)=>b[1]-a[1]);
+  V.append(el("h3",{textContent:"This week"}),...L.map(([name,p,you],k)=>el("div",{className:"rank"+(you?" you":"")},el("span",{textContent:["🥇","🥈","🥉"][k]||k+1}),el("span",{textContent:name+(you?" (you)":"")}),el("span",{textContent:p+" XP"}))),el("p",{textContent:"Preview: the other schools are sample data. Live rankings come with online accounts."}))}}
+function profile(){V.append(say("This is what I know about you. I won't do anything with it, too much effort."),el("h2",{textContent:st.u.name}));
+ for(const [k,,o] of Q.slice(1))V.append(el("h3",{textContent:{cur:"Curriculum",grade:"Year",lazy:"Laziness",focus:"Focus time",goal:"Aiming for"}[k]}),opts(o,st.u[k],v=>{st.u[k]=v;save();render()}));
+ V.append(el("p",{textContent:"Changes apply to your next roadmap."}))}
+const TABS={home:["Road",home,"🏠"],new:["New",newRoad,"➕"],prog:["Progress",progress,"📊"],school:["School",school,"🏫"],me:["Me",profile,"🦥"]};
+let last="";
+function render(){clearInterval(tick);V.textContent="";NAV.hidden=!st.u;
+ V.classList.toggle("reg",!st.u);
+ if(!st.u)return register();
+ NAV.textContent="";for(const [k,[l,,ic]] of Object.entries(TABS))NAV.append(el("button",{className:k==tab?"on":"",onclick:()=>{tab=k;open_=false;prove=false;render()}},el("i",{textContent:ic}),l));
+ TABS[tab][1]();if(last!=tab){last=tab;scrollTo(0,0)}}
+const move=(g,c)=>{if(!g)return;g.classList.remove("jump","nope");void g.getBoundingClientRect();g.classList.add(c);clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove(c),800)};
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".say svg,.full svg");if(g)move(g,"jump")});
+new MutationObserver(ms=>{for(const m of ms){const n=m.target.nodeType==3?m.target.parentElement:m.target;if(n&&n.classList&&n.classList.contains("err")&&n.textContent)move((n.closest(".sheet")||V).querySelector(".say svg"),"nope")}}).observe(V,{subtree:true,childList:true,characterData:true});
+render();
+</script>
+</body>
+</html>
